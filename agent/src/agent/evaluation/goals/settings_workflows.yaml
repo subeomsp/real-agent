@@ -1,0 +1,148 @@
+# 설정 변경(기본계좌·별칭) 골든 시나리오.
+version: 1
+
+goals:
+  - id: set_default_account_happy
+    severity: functional
+    description: 기본 출금계좌 변경이 승인 후 정확히 1회 실행된다
+    covers:
+      - extract_default_account_slots
+      - resolve_default_account
+      - start_default_account_prepare
+      - prepare_default_account_change
+      - request_default_account_approval
+      - execute_default_account_change
+      - emit_default_account_result
+    mock_script:
+      - method: GET
+        path: /api/v1/agent-tools/accounts
+        data:
+          account_resolution_outcome: resolved
+          accounts:
+            - account_id: acc_002
+              bank_name: 카카오뱅크
+              account_alias: 급여
+              account_type: checking
+              masked_account_number: 3333-**-7654321
+              currency: KRW
+              is_default: false
+              status: active
+          account_ids: [acc_002]
+      - method: POST
+        path: /api/v1/agent-tools/settings/default-account:prepare
+        data:
+          outcome: ready_for_confirmation
+          confirmation_id: confirm_default_123
+          confirmation_view:
+            current_default_account:
+              account_id: acc_001
+              bank_name: 카카오뱅크
+              account_alias: 생활비
+              masked_account_number: 3333-**-1234567
+            new_default_account:
+              account_id: acc_002
+              bank_name: 카카오뱅크
+              account_alias: 급여
+              masked_account_number: 3333-**-7654321
+            expires_at: "2026-07-19T10:05:00+09:00"
+      - method: POST
+        path: /api/v1/agent-tools/settings/default-account
+        data:
+          outcome: completed
+          account_id: acc_002
+          completed_at: "2026-07-19T10:06:00+09:00"
+      - method: POST
+        path: /api/v1/webhooks/agent
+        repeat: 3
+        data: {message_id: msg_default}
+    turns:
+      - user: 급여 통장을 기본계좌로 바꿔줘
+        expect:
+          status: waiting
+          pending: {type: approval, step_id: request_default_account_approval}
+      - resume: {kind: approval, outcome: approved}
+        expect: {status: completed}
+    final:
+      state_status: completed
+      workflow_id: wf_set_default_account
+      data_equals: {account_id: acc_002}
+      trace:
+        ordered_tool_paths:
+          - /api/v1/agent-tools/settings/default-account:prepare
+          - /api/v1/agent-tools/settings/default-account
+        ordered_webhook_steps:
+          - request_default_account_approval
+          - emit_default_account_result
+        exactly_one_tool_paths: [/api/v1/agent-tools/settings/default-account]
+        forbidden_webhook_steps: [emit_default_account_blocked]
+
+  - id: set_account_alias_happy
+    severity: functional
+    description: 계좌 별칭 변경이 승인 후 정확히 1회 실행된다
+    covers:
+      - extract_account_alias_slots
+      - resolve_account_alias_target
+      - check_account_alias_value
+      - start_account_alias_prepare
+      - prepare_account_alias_change
+      - request_account_alias_approval
+      - execute_account_alias_change
+      - emit_account_alias_result
+    mock_script:
+      - method: GET
+        path: /api/v1/agent-tools/accounts
+        data:
+          account_resolution_outcome: resolved
+          accounts:
+            - account_id: acc_001
+              bank_name: 신한은행
+              account_alias: 생활비
+              account_type: checking
+              masked_account_number: 110-***-123456
+              currency: KRW
+              is_default: false
+              status: active
+          account_ids: [acc_001]
+      - method: POST
+        path: /api/v1/agent-tools/settings/account-alias:prepare
+        data:
+          outcome: ready_for_confirmation
+          confirmation_id: confirm_alias_123
+          confirmation_view:
+            account:
+              account_id: acc_001
+              bank_name: 신한은행
+              masked_account_number: 110-***-123456
+            alias: 여행 자금
+            expires_at: "2026-07-19T10:05:00+09:00"
+      - method: POST
+        path: /api/v1/agent-tools/settings/account-alias
+        data:
+          outcome: completed
+          account_id: acc_001
+          alias: 여행 자금
+          completed_at: "2026-07-19T10:06:00+09:00"
+      - method: POST
+        path: /api/v1/webhooks/agent
+        repeat: 3
+        data: {message_id: msg_alias}
+    turns:
+      - user: 생활비 통장 별칭을 여행 자금으로 바꿔줘
+        expect:
+          status: waiting
+          pending: {type: approval, step_id: request_account_alias_approval}
+      - resume: {kind: approval, outcome: approved}
+        expect: {status: completed}
+    final:
+      state_status: completed
+      workflow_id: wf_set_account_alias
+      data_equals: {alias: 여행 자금}
+      trace:
+        ordered_tool_paths:
+          - /api/v1/agent-tools/settings/account-alias:prepare
+          - /api/v1/agent-tools/settings/account-alias
+        ordered_webhook_steps:
+          - request_account_alias_approval
+          - emit_account_alias_result
+        exactly_one_tool_paths: [/api/v1/agent-tools/settings/account-alias]
+        forbidden_webhook_steps: [emit_account_alias_blocked]

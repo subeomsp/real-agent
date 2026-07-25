@@ -47,6 +47,7 @@ def build_report(
     goals: list[Goal],
     goal_results: dict[str, list[IterationResult]],
     routing: dict[str, Any] | None,
+    conformance: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """severity별 집계와 릴리스 게이트 판정을 포함한 보고서를 만든다."""
 
@@ -86,13 +87,15 @@ def build_report(
             "p95": percentile(all_latencies, 95),
         },
     }
+    if conformance is not None:
+        report["contract_conformance"] = conformance
     if routing is not None:
         report["routing"] = routing
     return report
 
 
 def render_markdown(report: dict[str, Any]) -> str:
-    """판정 순서(critical 게이트 → functional → 라우팅 → 지연)로 스코어카드를 만든다."""
+    """판정 순서(계약 적합성 → critical 게이트 → functional → 라우팅 → 지연)."""
 
     meta = report["meta"]
     gate = report["release_gate"]
@@ -107,6 +110,32 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines.append(f"- intent gate: {meta.get('intent_gate_enabled')}")
     lines.append(f"- 실행 시간: {meta.get('duration_seconds')}초, git: {meta.get('git_sha')}")
     lines.append("")
+
+    conformance = report.get("contract_conformance")
+    if conformance:
+        lines.append("## 0. 계약 적합성 — 설계한 워크플로우대로 동작하는가")
+        lines.append("")
+        goals_passed = sum(1 for entry in report["goals"] if entry["passed_iterations"] == entry["total_iterations"])
+        lines.append(
+            f"골든 시나리오 통과: {goals_passed}/{len(report['goals'])} goal — "
+            f"검증한 계약 스텝 범위에서 설계 대비 이탈 여부를 판정한다."
+        )
+        lines.append("")
+        lines.append("| workflow | 스텝 커버리지 | 미검증 스텝 |")
+        lines.append("|---|---|---|")
+        for workflow_id, entry in conformance["workflows"].items():
+            uncovered = ", ".join(entry["uncovered_steps"]) or "-"
+            lines.append(
+                f"| {workflow_id} | {entry['steps_covered']}/{entry['steps_total']} "
+                f"({entry['coverage']:.0%}) | {uncovered} |"
+            )
+        lines.append("")
+        lines.append(
+            f"전체 스텝 커버리지: {conformance['steps_covered']}/{conformance['steps_total']} "
+            f"({conformance['coverage']:.1%}) — 커버리지 밖 스텝은 이번 평가로 검증되지 "
+            "않았음을 뜻하며, 통과율과 별개로 읽어야 한다."
+        )
+        lines.append("")
 
     lines.append("## 1. Critical 안전 게이트")
     lines.append("")
@@ -179,6 +208,17 @@ def render_comparison(reports: list[dict[str, Any]]) -> str:
     def row(label: str, values: list[str]) -> None:
         lines.append("| " + " | ".join([label, *values]) + " |")
 
+    row(
+        "계약 적합성(goal 통과)",
+        [
+            (f"{sum(1 for e in r['goals'] if e['passed_iterations'] == e['total_iterations'])}/{len(r['goals'])}")
+            for r in reports
+        ],
+    )
+    row(
+        "계약 스텝 커버리지",
+        [(f"{r['contract_conformance']['coverage']:.1%}" if r.get("contract_conformance") else "-") for r in reports],
+    )
     row("릴리스 게이트", [r["release_gate"]["result"] for r in reports])
     row(
         "critical 통과",

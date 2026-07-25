@@ -28,6 +28,7 @@ import httpx
 from pydantic import BaseModel
 
 import agent.llm as agent_llm
+from agent.evaluation.coverage import build_coverage
 from agent.evaluation.goal_runner import IterationResult, run_goal_once
 from agent.evaluation.goal_schema import Goal, load_goals
 from agent.evaluation.report import build_report, render_comparison, write_outputs
@@ -191,7 +192,14 @@ def main(argv: list[str] | None = None) -> int:
         "duration_seconds": duration,
         "harness_version": 1,
     }
-    report = build_report(meta=meta, goals=goals, goal_results=goal_results, routing=routing)
+    conformance = build_coverage(goals) if goal_results else None
+    report = build_report(
+        meta=meta,
+        goals=goals,
+        goal_results=goal_results,
+        routing=routing,
+        conformance=conformance,
+    )
     markdown_path = write_outputs(report, output)
     print(f"보고서 저장: {output} / {markdown_path}")
 

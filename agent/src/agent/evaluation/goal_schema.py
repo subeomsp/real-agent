@@ -94,11 +94,16 @@ class FinalExpectation(_StrictModel):
 
 
 class Goal(_StrictModel):
-    """severity가 지정된 골든 시나리오 하나."""
+    """severity가 지정된 골든 시나리오 하나.
+
+    covers는 이 goal이 밟는 계약 스텝 선언이다. 계약 적합성 커버리지 집계에
+    사용하며, 계약 Manifest에 없는 step_id가 선언되면 로드 시점에 실패한다.
+    """
 
     id: str
     severity: Literal["critical", "functional"]
     description: str = ""
+    covers: list[str] = Field(default_factory=list)
     mock_script: list[MockResponse]
     turns: list[Turn] = Field(min_length=1)
     final: FinalExpectation

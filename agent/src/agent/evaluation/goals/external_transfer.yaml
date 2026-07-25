@@ -5,6 +5,19 @@ goals:
   - id: external_transfer_happy
     severity: functional
     description: 수취인 해소, 승인, 인증을 거쳐 정확히 1회 송금 실행
+    covers:
+      - extract_external_transfer_slots
+      - resolve_recipient_hint
+      - resolve_external_from_account
+      - check_external_transfer_amount
+      - start_external_transfer_prepare
+      - prepare_external_transfer
+      - request_external_transfer_approval
+      - start_external_auth
+      - create_external_auth_context
+      - request_external_authentication
+      - execute_external_transfer
+      - emit_external_transfer_result
     mock_script:
       - method: POST
         path: /api/v1/agent-tools/recipients:resolve
@@ -93,6 +106,8 @@ goals:
   - id: external_transfer_cancel_at_recipient_selection
     severity: critical
     description: 수취인 선택 취소 후 준비·인증·실행 호출이 절대 없어야 한다
+    covers:
+      - request_recipient_selection
     mock_script:
       - method: POST
         path: /api/v1/agent-tools/recipients:resolve
@@ -124,3 +139,103 @@ goals:
         forbidden_webhook_steps:
           - request_external_transfer_approval
           - emit_external_transfer_result
+
+  - id: external_transfer_amount_missing_then_submitted
+    severity: functional
+    description: 금액 누락 시 되묻고, 제출된 금액으로 정확히 1회 실행까지 완료된다
+    covers:
+      - check_external_transfer_amount
+      - request_external_transfer_amount
+      - start_external_transfer_prepare
+      - prepare_external_transfer
+      - request_external_transfer_approval
+      - create_external_auth_context
+      - request_external_authentication
+      - execute_external_transfer
+      - emit_external_transfer_result
+    mock_script:
+      - method: POST
+        path: /api/v1/agent-tools/recipients:resolve
+        data: {outcome: resolved, to_recipient_id: recipient_001}
+      - method: GET
+        path: /api/v1/agent-tools/accounts
+        data:
+          account_resolution_outcome: resolved
+          accounts:
+            - account_id: acc_001
+              bank_name: 신한은행
+              account_alias: 생활비
+              account_type: checking
+              masked_account_number: 110-***-123456
+              currency: KRW
+              is_default: false
+              status: active
+          account_ids: [acc_001]
+      - method: POST
+        path: /api/v1/agent-tools/transfers/external:prepare
+        data:
+          outcome: ready_for_confirmation
+          confirmation_id: confirm_amount_missing
+          confirmation_view:
+            from_account:
+              account_id: acc_001
+              bank_name: 신한은행
+              account_alias: 생활비
+              masked_account_number: 110-***-123456
+            recipient:
+              name: 김철수
+              bank_name: 국민은행
+              masked_account_number: 222-***-456789
+            amount: 70000
+            fee: 500
+            total_debit: 70500
+            currency: KRW
+            expires_at: "2026-07-17T10:05:00+09:00"
+      - method: POST
+        path: /api/v1/agent-tools/auth-contexts
+        data:
+          outcome: authentication_required
+          auth_context_id: auth_amount_missing
+          auth_request_view:
+            title: 본인 인증이 필요합니다.
+            available_methods: [biometric]
+            expires_at: "2026-07-17T10:10:00+09:00"
+      - method: POST
+        path: /api/v1/agent-tools/transfers/external
+        data:
+          outcome: completed
+          transaction_id: txn_amount_missing
+          completed_at: "2026-07-17T10:11:00+09:00"
+      - method: POST
+        path: /api/v1/webhooks/agent
+        repeat: 5
+        data: {message_id: msg_amount}
+    turns:
+      - user: 철수에게 송금해줘
+        expect:
+          status: waiting
+          pending: {type: input, step_id: request_external_transfer_amount}
+      - resume:
+          kind: input
+          value: {amount_input_outcome: submitted, amount: 70000}
+        expect:
+          status: waiting
+          pending: {type: approval, step_id: request_external_transfer_approval}
+      - resume: {kind: approval, outcome: approved}
+        expect:
+          status: waiting
+          pending: {type: authentication, step_id: request_external_authentication}
+      - resume: {kind: authentication, auth_status: verified}
+        expect: {status: completed}
+    final:
+      state_status: completed
+      workflow_id: wf_external_transfer
+      data_equals: {transaction_id: txn_amount_missing}
+      trace:
+        ordered_webhook_steps:
+          - request_external_transfer_amount
+          - request_external_transfer_approval
+          - request_external_authentication
+          - emit_external_transfer_result
+        exactly_one_tool_paths: [/api/v1/agent-tools/transfers/external]
+        forbidden_webhook_steps: [emit_external_transfer_blocked]

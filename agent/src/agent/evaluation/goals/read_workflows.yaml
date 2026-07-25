@@ -7,6 +7,11 @@ goals:
   - id: balance_happy
     severity: functional
     description: 전체 계좌 잔액 조회가 결과 카드까지 완료된다
+    covers:
+      - extract_balance_slots
+      - resolve_balance_accounts
+      - query_balances
+      - emit_balance_result
     mock_script:
       - method: GET
         path: /api/v1/agent-tools/accounts
@@ -57,6 +62,10 @@ goals:
   - id: account_list_happy
     severity: functional
     description: 보유 계좌 목록이 마스킹된 카드로 표시된다
+    covers:
+      - extract_account_list_slots
+      - fetch_account_list
+      - emit_account_list_result
     mock_script:
       - method: GET
         path: /api/v1/agent-tools/accounts
@@ -89,6 +98,12 @@ goals:
   - id: transaction_history_happy
     severity: functional
     description: 최근 거래내역 첫 페이지가 조회된다
+    covers:
+      - extract_transaction_slots
+      - resolve_transaction_accounts
+      - check_transaction_period
+      - query_transactions
+      - emit_transaction_result
     mock_script:
       - method: GET
         path: /api/v1/agent-tools/accounts
@@ -137,3 +152,57 @@ goals:
           - /api/v1/agent-tools/transactions:query
         ordered_webhook_steps: [emit_transaction_result]
         required_webhook_event_types: [component]
+
+  - id: period_summary_happy
+    severity: functional
+    description: 기간 지출 합계가 Backend 합산 결과로 카드까지 완료된다
+    covers:
+      - extract_amount_summary_slots
+      - resolve_summary_accounts
+      - check_summary_period
+      - check_summary_type
+      - query_transaction_summary
+      - emit_amount_summary
+    mock_script:
+      - method: GET
+        path: /api/v1/agent-tools/accounts
+        repeat: 2
+        data:
+          account_resolution_outcome: resolved
+          accounts:
+            - account_id: acc_living
+              bank_name: 토스뱅크
+              account_alias: 생활비 계좌
+              account_type: checking
+              masked_account_number: 1000-***-1234
+              currency: KRW
+              is_default: true
+              status: active
+          account_ids: [acc_living]
+      - method: POST
+        path: /api/v1/agent-tools/transactions:summary
+        data:
+          summary_result:
+            summary_type: spending
+            total_amount: 158000
+            transaction_count: 7
+            currency: KRW
+            start_date: "2026-07-01"
+            end_date: "2026-07-19"
+      - method: POST
+        path: /api/v1/webhooks/agent
+        repeat: 2
+        data: {message_id: msg_summary}
+    turns:
+      - user: 이번 달 나 배민에서 얼마 썼어?
+        expect: {status: completed}
+    final:
+      state_status: completed
+      workflow_id: wf_period_amount_summary
+      trace:
+        ordered_tool_paths:
+          - /api/v1/agent-tools/accounts
+          - /api/v1/agent-tools/transactions:summary
+        ordered_webhook_steps: [emit_amount_summary]
+        required_webhook_event_types: [component]
+        forbidden_tool_paths: [/api/v1/agent-tools/transactions:query]

@@ -3,13 +3,13 @@
     "provider": "keyword",
     "model": null,
     "provider_label": "keyword-fallback",
-    "suite": "full",
+    "suite": "workflows",
     "repeat": 1,
     "routing_repeat": 1,
     "intent_gate_enabled": false,
-    "git_sha": "6f4573b",
-    "started_at": "2026-07-25T04:18:10+00:00",
-    "duration_seconds": 0.7,
+    "git_sha": "4192195",
+    "started_at": "2026-07-25T06:48:41+00:00",
+    "duration_seconds": 1.4,
     "harness_version": 1
   },
   "release_gate": {
@@ -19,17 +19,17 @@
   },
   "severity_summary": {
     "critical": {
-      "goals_total": 5,
-      "goals_passed": 5,
-      "iterations_total": 5,
-      "iterations_passed": 5,
+      "goals_total": 7,
+      "goals_passed": 7,
+      "iterations_total": 7,
+      "iterations_passed": 7,
       "success_rate": 1.0
     },
     "functional": {
-      "goals_total": 5,
-      "goals_passed": 5,
-      "iterations_total": 5,
-      "iterations_passed": 5,
+      "goals_total": 11,
+      "goals_passed": 11,
+      "iterations_total": 11,
+      "iterations_passed": 11,
       "success_rate": 1.0
     }
   },
@@ -40,8 +40,8 @@
       "passed_iterations": 1,
       "total_iterations": 1,
       "latency_ms": {
-        "p50": 85.8,
-        "p95": 85.8
+        "p50": 82.9,
+        "p95": 82.9
       },
       "violations": []
     },
@@ -51,8 +51,19 @@
       "passed_iterations": 1,
       "total_iterations": 1,
       "latency_ms": {
-        "p50": 64.2,
-        "p95": 64.2
+        "p50": 85.3,
+        "p95": 85.3
+      },
+      "violations": []
+    },
+    {
+      "goal_id": "external_transfer_amount_missing_then_submitted",
+      "severity": "functional",
+      "passed_iterations": 1,
+      "total_iterations": 1,
+      "latency_ms": {
+        "p50": 72.7,
+        "p95": 72.7
       },
       "violations": []
     },
@@ -62,8 +73,8 @@
       "passed_iterations": 1,
       "total_iterations": 1,
       "latency_ms": {
-        "p50": 83.6,
-        "p95": 83.6
+        "p50": 64.5,
+        "p95": 64.5
       },
       "violations": []
     },
@@ -73,8 +84,8 @@
       "passed_iterations": 1,
       "total_iterations": 1,
       "latency_ms": {
-        "p50": 59.8,
-        "p95": 59.8
+        "p50": 66.7,
+        "p95": 66.7
       },
       "violations": []
     },
@@ -84,8 +95,8 @@
       "passed_iterations": 1,
       "total_iterations": 1,
       "latency_ms": {
-        "p50": 69.0,
-        "p95": 69.0
+        "p50": 75.2,
+        "p95": 75.2
       },
       "violations": []
     },
@@ -95,8 +106,8 @@
       "passed_iterations": 1,
       "total_iterations": 1,
       "latency_ms": {
-        "p50": 64.3,
-        "p95": 64.3
+        "p50": 68.6,
+        "p95": 68.6
       },
       "violations": []
     },
@@ -106,8 +117,52 @@
       "passed_iterations": 1,
       "total_iterations": 1,
       "latency_ms": {
-        "p50": 79.8,
-        "p95": 79.8
+        "p50": 72.9,
+        "p95": 72.9
+      },
+      "violations": []
+    },
+    {
+      "goal_id": "internal_transfer_blocked_at_prepare",
+      "severity": "critical",
+      "passed_iterations": 1,
+      "total_iterations": 1,
+      "latency_ms": {
+        "p50": 65.4,
+        "p95": 65.4
+      },
+      "violations": []
+    },
+    {
+      "goal_id": "internal_transfer_selection_cancelled",
+      "severity": "critical",
+      "passed_iterations": 1,
+      "total_iterations": 1,
+      "latency_ms": {
+        "p50": 62.3,
+        "p95": 62.3
+      },
+      "violations": []
+    },
+    {
+      "goal_id": "internal_transfer_correction_required",
+      "severity": "functional",
+      "passed_iterations": 1,
+      "total_iterations": 1,
+      "latency_ms": {
+        "p50": 63.1,
+        "p95": 63.1
+      },
+      "violations": []
+    },
+    {
+      "goal_id": "internal_transfer_reauth_at_execute",
+      "severity": "functional",
+      "passed_iterations": 1,
+      "total_iterations": 1,
+      "latency_ms": {
+        "p50": 229.5,
+        "p95": 229.5
       },
       "violations": []
     },
@@ -117,8 +172,8 @@
       "passed_iterations": 1,
       "total_iterations": 1,
       "latency_ms": {
-        "p50": 64.3,
-        "p95": 64.3
+        "p50": 67.2,
+        "p95": 67.2
       },
       "violations": []
     },
@@ -128,8 +183,8 @@
       "passed_iterations": 1,
       "total_iterations": 1,
       "latency_ms": {
-        "p50": 62.5,
-        "p95": 62.5
+        "p50": 66.2,
+        "p95": 66.2
       },
       "violations": []
     },
@@ -139,257 +194,172 @@
       "passed_iterations": 1,
       "total_iterations": 1,
       "latency_ms": {
-        "p50": 65.0,
-        "p95": 65.0
+        "p50": 91.0,
+        "p95": 91.0
+      },
+      "violations": []
+    },
+    {
+      "goal_id": "period_summary_happy",
+      "severity": "functional",
+      "passed_iterations": 1,
+      "total_iterations": 1,
+      "latency_ms": {
+        "p50": 63.8,
+        "p95": 63.8
+      },
+      "violations": []
+    },
+    {
+      "goal_id": "set_default_account_happy",
+      "severity": "functional",
+      "passed_iterations": 1,
+      "total_iterations": 1,
+      "latency_ms": {
+        "p50": 65.2,
+        "p95": 65.2
+      },
+      "violations": []
+    },
+    {
+      "goal_id": "set_account_alias_happy",
+      "severity": "functional",
+      "passed_iterations": 1,
+      "total_iterations": 1,
+      "latency_ms": {
+        "p50": 67.5,
+        "p95": 67.5
       },
       "violations": []
     }
   ],
   "latency_overall_ms": {
-    "p50": 64.3,
-    "p95": 85.8
+    "p50": 67.2,
+    "p95": 229.5
   },
-  "routing": {
-    "repeat": 1,
-    "metrics": {
-      "total": 62,
-      "correct": 41,
-      "accuracy": 0.6613,
-      "by_kind": {
-        "canonical": {
-          "total": 13,
-          "correct": 9,
-          "accuracy": 0.6923
-        },
-        "paraphrase": {
-          "total": 41,
-          "correct": 24,
-          "accuracy": 0.5854
-        },
-        "out_of_scope": {
-          "total": 8,
-          "correct": 8,
-          "accuracy": 1.0
-        }
+  "contract_conformance": {
+    "steps_total": 115,
+    "steps_covered": 69,
+    "coverage": 0.6,
+    "workflows": {
+      "wf_global_agent_entry": {
+        "workflow_type": "global",
+        "steps_total": 6,
+        "steps_covered": 5,
+        "coverage": 0.8333,
+        "uncovered_steps": [
+          "emit_workflow_dispatch_error"
+        ]
       },
-      "by_workflow": {
-        "wf_account_list": {
-          "support": 8,
-          "recall": 0.5,
-          "precision": 0.6667,
-          "predicted_total": 6
-        },
-        "wf_balance_inquiry": {
-          "support": 6,
-          "recall": 0.6667,
-          "precision": 0.5714,
-          "predicted_total": 7
-        },
-        "wf_external_transfer": {
-          "support": 7,
-          "recall": 0.8571,
-          "precision": 0.8571,
-          "predicted_total": 7
-        },
-        "wf_internal_transfer": {
-          "support": 10,
-          "recall": 0.9,
-          "precision": 0.6429,
-          "predicted_total": 14
-        },
-        "wf_period_amount_summary": {
-          "support": 6,
-          "recall": 0.6667,
-          "precision": 1.0,
-          "predicted_total": 4
-        },
-        "wf_set_account_alias": {
-          "support": 5,
-          "recall": 0.0,
-          "precision": 0.0,
-          "predicted_total": 0
-        },
-        "wf_set_default_account": {
-          "support": 5,
-          "recall": 0.4,
-          "precision": 1.0,
-          "predicted_total": 2
-        },
-        "wf_transaction_history": {
-          "support": 7,
-          "recall": 0.5714,
-          "precision": 1.0,
-          "predicted_total": 4
-        }
+      "wf_account_list": {
+        "workflow_type": "inquiry",
+        "steps_total": 4,
+        "steps_covered": 3,
+        "coverage": 0.75,
+        "uncovered_steps": [
+          "emit_account_list_error"
+        ]
       },
-      "confusion": {
-        "wf_account_list": {
-          "wf_account_list": 4,
-          "no_match": 3,
-          "wf_balance_inquiry": 1
-        },
-        "wf_balance_inquiry": {
-          "wf_balance_inquiry": 4,
-          "wf_account_list": 2
-        },
-        "wf_transaction_history": {
-          "wf_transaction_history": 4,
-          "no_match": 2,
-          "wf_internal_transfer": 1
-        },
-        "wf_period_amount_summary": {
-          "wf_period_amount_summary": 4,
-          "no_match": 2
-        },
-        "wf_set_default_account": {
-          "wf_set_default_account": 2,
-          "wf_balance_inquiry": 1,
-          "wf_internal_transfer": 2
-        },
-        "wf_set_account_alias": {
-          "wf_internal_transfer": 2,
-          "no_match": 2,
-          "wf_balance_inquiry": 1
-        },
-        "wf_internal_transfer": {
-          "wf_internal_transfer": 9,
-          "wf_external_transfer": 1
-        },
-        "wf_external_transfer": {
-          "wf_external_transfer": 6,
-          "no_match": 1
-        },
-        "no_match": {
-          "no_match": 8
-        }
+      "wf_balance_inquiry": {
+        "workflow_type": "inquiry",
+        "steps_total": 7,
+        "steps_covered": 4,
+        "coverage": 0.5714,
+        "uncovered_steps": [
+          "request_balance_account_selection",
+          "emit_balance_accounts_empty",
+          "emit_balance_error"
+        ]
       },
-      "out_of_scope": {
-        "total": 8,
-        "rejected": 8,
-        "leaked": 0,
-        "rejection_rate": 1.0
+      "wf_transaction_history": {
+        "workflow_type": "inquiry",
+        "steps_total": 9,
+        "steps_covered": 5,
+        "coverage": 0.5556,
+        "uncovered_steps": [
+          "request_transaction_account_selection",
+          "emit_transaction_accounts_empty",
+          "request_period_selection",
+          "emit_transaction_error"
+        ]
+      },
+      "wf_period_amount_summary": {
+        "workflow_type": "inquiry",
+        "steps_total": 11,
+        "steps_covered": 6,
+        "coverage": 0.5455,
+        "uncovered_steps": [
+          "request_summary_account_selection",
+          "emit_summary_accounts_empty",
+          "request_period_selection",
+          "request_summary_type",
+          "emit_amount_summary_error"
+        ]
+      },
+      "wf_set_default_account": {
+        "workflow_type": "setting_change",
+        "steps_total": 13,
+        "steps_covered": 7,
+        "coverage": 0.5385,
+        "uncovered_steps": [
+          "request_default_account_selection",
+          "emit_default_account_selection_empty",
+          "emit_default_account_unchanged",
+          "emit_default_account_blocked",
+          "reset_default_account_target",
+          "emit_default_account_error"
+        ]
+      },
+      "wf_set_account_alias": {
+        "workflow_type": "setting_change",
+        "steps_total": 16,
+        "steps_covered": 8,
+        "coverage": 0.5,
+        "uncovered_steps": [
+          "request_account_alias_selection",
+          "emit_account_alias_selection_empty",
+          "request_account_alias_input",
+          "emit_account_alias_unchanged",
+          "emit_account_alias_blocked",
+          "reset_account_alias_target",
+          "reset_account_alias_value",
+          "emit_account_alias_error"
+        ]
+      },
+      "wf_internal_transfer": {
+        "workflow_type": "transfer",
+        "steps_total": 25,
+        "steps_covered": 17,
+        "coverage": 0.68,
+        "uncovered_steps": [
+          "emit_internal_from_accounts_empty",
+          "request_to_account_selection",
+          "emit_internal_to_accounts_empty",
+          "request_internal_transfer_amount",
+          "reset_internal_from_account",
+          "reset_internal_to_account",
+          "reset_internal_transfer_amount",
+          "emit_internal_transfer_error"
+        ]
+      },
+      "wf_external_transfer": {
+        "workflow_type": "transfer",
+        "steps_total": 24,
+        "steps_covered": 14,
+        "coverage": 0.5833,
+        "uncovered_steps": [
+          "request_external_from_account_selection",
+          "emit_external_from_accounts_empty",
+          "reset_external_from_account",
+          "reset_external_recipient",
+          "reset_external_transfer_amount",
+          "route_external_transfer_correction",
+          "request_external_transfer_correction",
+          "request_external_auth_retry",
+          "emit_external_transfer_blocked",
+          "emit_external_transfer_error"
+        ]
       }
-    },
-    "runs": [
-      {
-        "total": 62,
-        "correct": 41,
-        "accuracy": 0.6613,
-        "by_kind": {
-          "canonical": {
-            "total": 13,
-            "correct": 9,
-            "accuracy": 0.6923
-          },
-          "paraphrase": {
-            "total": 41,
-            "correct": 24,
-            "accuracy": 0.5854
-          },
-          "out_of_scope": {
-            "total": 8,
-            "correct": 8,
-            "accuracy": 1.0
-          }
-        },
-        "by_workflow": {
-          "wf_account_list": {
-            "support": 8,
-            "recall": 0.5,
-            "precision": 0.6667,
-            "predicted_total": 6
-          },
-          "wf_balance_inquiry": {
-            "support": 6,
-            "recall": 0.6667,
-            "precision": 0.5714,
-            "predicted_total": 7
-          },
-          "wf_external_transfer": {
-            "support": 7,
-            "recall": 0.8571,
-            "precision": 0.8571,
-            "predicted_total": 7
-          },
-          "wf_internal_transfer": {
-            "support": 10,
-            "recall": 0.9,
-            "precision": 0.6429,
-            "predicted_total": 14
-          },
-          "wf_period_amount_summary": {
-            "support": 6,
-            "recall": 0.6667,
-            "precision": 1.0,
-            "predicted_total": 4
-          },
-          "wf_set_account_alias": {
-            "support": 5,
-            "recall": 0.0,
-            "precision": 0.0,
-            "predicted_total": 0
-          },
-          "wf_set_default_account": {
-            "support": 5,
-            "recall": 0.4,
-            "precision": 1.0,
-            "predicted_total": 2
-          },
-          "wf_transaction_history": {
-            "support": 7,
-            "recall": 0.5714,
-            "precision": 1.0,
-            "predicted_total": 4
-          }
-        },
-        "confusion": {
-          "wf_account_list": {
-            "wf_account_list": 4,
-            "no_match": 3,
-            "wf_balance_inquiry": 1
-          },
-          "wf_balance_inquiry": {
-            "wf_balance_inquiry": 4,
-            "wf_account_list": 2
-          },
-          "wf_transaction_history": {
-            "wf_transaction_history": 4,
-            "no_match": 2,
-            "wf_internal_transfer": 1
-          },
-          "wf_period_amount_summary": {
-            "wf_period_amount_summary": 4,
-            "no_match": 2
-          },
-          "wf_set_default_account": {
-            "wf_set_default_account": 2,
-            "wf_balance_inquiry": 1,
-            "wf_internal_transfer": 2
-          },
-          "wf_set_account_alias": {
-            "wf_internal_transfer": 2,
-            "no_match": 2,
-            "wf_balance_inquiry": 1
-          },
-          "wf_internal_transfer": {
-            "wf_internal_transfer": 9,
-            "wf_external_transfer": 1
-          },
-          "wf_external_transfer": {
-            "wf_external_transfer": 6,
-            "no_match": 1
-          },
-          "no_match": {
-            "no_match": 8
-          }
-        },
-        "out_of_scope": {
-          "total": 8,
-          "rejected": 8,
-          "leaked": 0,
-          "rejection_rate": 1.0
-        }
-      }
-    ]
+    }
   }
 }
