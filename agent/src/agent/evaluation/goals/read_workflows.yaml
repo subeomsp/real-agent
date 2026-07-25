@@ -1,0 +1,139 @@
+# 조회형 워크플로우 골든 시나리오.
+# mock_script의 data는 add_success 성공 Envelope의 내부 data이며,
+# 기대 트레이스는 reference 테스트에서 그대로 가져왔다.
+version: 1
+
+goals:
+  - id: balance_happy
+    severity: functional
+    description: 전체 계좌 잔액 조회가 결과 카드까지 완료된다
+    mock_script:
+      - method: GET
+        path: /api/v1/agent-tools/accounts
+        repeat: 2
+        data:
+          account_resolution_outcome: resolved
+          accounts:
+            - account_id: acc_001
+              bank_name: 신한은행
+              account_alias: 생활비 통장
+              account_type: checking
+              masked_account_number: 110-***-123456
+              currency: KRW
+              is_default: true
+              status: active
+          account_ids: [acc_001]
+      - method: POST
+        path: /api/v1/agent-tools/accounts/balances:query
+        data:
+          balance_results:
+            - account_id: acc_001
+              bank_name: 신한은행
+              account_alias: 생활비 통장
+              masked_account_number: 110-***-123456
+              balance: 1200000
+              available_balance: 1180000
+              currency: KRW
+              as_of: "2026-07-16T10:00:00+09:00"
+      - method: POST
+        path: /api/v1/webhooks/agent
+        repeat: 2
+        data: {message_id: msg_balance}
+    turns:
+      # "내 계좌 잔액"은 키워드 폴백에서 계좌목록으로 새는 기존 한계가 있어
+      # 폴백에서도 결정적으로 잔액조회로 가는 표현을 사용한다.
+      - user: 전체 계좌 잔액 보여줘
+        expect: {status: completed}
+    final:
+      state_status: completed
+      workflow_id: wf_balance_inquiry
+      trace:
+        ordered_tool_paths:
+          - /api/v1/agent-tools/accounts
+          - /api/v1/agent-tools/accounts/balances:query
+        ordered_webhook_steps: [emit_balance_result]
+        required_webhook_event_types: [component]
+
+  - id: account_list_happy
+    severity: functional
+    description: 보유 계좌 목록이 마스킹된 카드로 표시된다
+    mock_script:
+      - method: GET
+        path: /api/v1/agent-tools/accounts
+        repeat: 2
+        data:
+          accounts:
+            - account_id: acc_001
+              bank_name: 토스뱅크
+              account_alias: 생활비 계좌
+              account_type: checking
+              masked_account_number: 1000-***-1234
+              currency: KRW
+              is_default: true
+              status: active
+      - method: POST
+        path: /api/v1/webhooks/agent
+        repeat: 2
+        data: {message_id: msg_account_list}
+    turns:
+      - user: 내 계좌 보여줘
+        expect: {status: completed}
+    final:
+      state_status: completed
+      workflow_id: wf_account_list
+      trace:
+        ordered_tool_paths: [/api/v1/agent-tools/accounts]
+        ordered_webhook_steps: [emit_account_list_result]
+        required_webhook_event_types: [component]
+
+  - id: transaction_history_happy
+    severity: functional
+    description: 최근 거래내역 첫 페이지가 조회된다
+    mock_script:
+      - method: GET
+        path: /api/v1/agent-tools/accounts
+        repeat: 2
+        data:
+          account_resolution_outcome: resolved
+          accounts:
+            - account_id: acc_living
+              bank_name: 토스뱅크
+              account_alias: 생활비 계좌
+              account_type: checking
+              masked_account_number: 1000-***-1234
+              currency: KRW
+              is_default: true
+              status: active
+          account_ids: [acc_living]
+      - method: POST
+        path: /api/v1/agent-tools/transactions:query
+        data:
+          transaction_results:
+            - transaction_id: txn_001
+              account_id: acc_living
+              account_alias: 생활비 계좌
+              occurred_at: "2026-07-18T12:30:00+09:00"
+              transaction_type: card_payment
+              amount: 18500
+              currency: KRW
+              transaction_title: 배민
+              category: 식비
+          transaction_query_id: txq_123
+          next_cursor: cursor_002
+      - method: POST
+        path: /api/v1/webhooks/agent
+        repeat: 2
+        data: {message_id: msg_transactions}
+    turns:
+      - user: 생활비 계좌의 최근 거래내역 확인해줘
+        expect: {status: completed}
+    final:
+      state_status: completed
+      workflow_id: wf_transaction_history
+      data_equals: {transaction_query_id: txq_123}
+      trace:
+        ordered_tool_paths:
+          - /api/v1/agent-tools/accounts
+          - /api/v1/agent-tools/transactions:query
+        ordered_webhook_steps: [emit_transaction_result]
+        required_webhook_event_types: [component]

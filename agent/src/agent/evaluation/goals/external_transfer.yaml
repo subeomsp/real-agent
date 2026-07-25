@@ -1,0 +1,126 @@
+# 타인송금 골든 시나리오.
+version: 1
+
+goals:
+  - id: external_transfer_happy
+    severity: functional
+    description: 수취인 해소, 승인, 인증을 거쳐 정확히 1회 송금 실행
+    mock_script:
+      - method: POST
+        path: /api/v1/agent-tools/recipients:resolve
+        data: {outcome: resolved, to_recipient_id: recipient_001}
+      - method: GET
+        path: /api/v1/agent-tools/accounts
+        data:
+          account_resolution_outcome: resolved
+          accounts:
+            - account_id: acc_001
+              bank_name: 신한은행
+              account_alias: 생활비
+              account_type: checking
+              masked_account_number: 110-***-123456
+              currency: KRW
+              is_default: false
+              status: active
+          account_ids: [acc_001]
+      - method: POST
+        path: /api/v1/agent-tools/transfers/external:prepare
+        data:
+          outcome: ready_for_confirmation
+          confirmation_id: confirm_external_123
+          confirmation_view:
+            from_account:
+              account_id: acc_001
+              bank_name: 신한은행
+              account_alias: 생활비
+              masked_account_number: 110-***-123456
+            recipient:
+              name: 김철수
+              bank_name: 국민은행
+              masked_account_number: 222-***-456789
+            amount: 100000
+            fee: 500
+            total_debit: 100500
+            currency: KRW
+            expires_at: "2026-07-17T10:05:00+09:00"
+      - method: POST
+        path: /api/v1/agent-tools/auth-contexts
+        data:
+          outcome: authentication_required
+          auth_context_id: auth_external_123
+          auth_request_view:
+            title: 본인 인증이 필요합니다.
+            available_methods: [biometric]
+            expires_at: "2026-07-17T10:10:00+09:00"
+      - method: POST
+        path: /api/v1/agent-tools/transfers/external
+        data:
+          outcome: completed
+          transaction_id: txn_external_123
+          completed_at: "2026-07-17T10:11:00+09:00"
+      - method: POST
+        path: /api/v1/webhooks/agent
+        repeat: 4
+        data: {message_id: msg_external}
+    turns:
+      - user: 김철수에게 10만원 송금해줘
+        expect:
+          status: waiting
+          pending: {type: approval, step_id: request_external_transfer_approval}
+      - resume: {kind: approval, outcome: approved}
+        expect:
+          status: waiting
+          pending: {type: authentication, step_id: request_external_authentication}
+      - resume: {kind: authentication, auth_status: verified}
+        expect: {status: completed}
+    final:
+      state_status: completed
+      workflow_id: wf_external_transfer
+      data_equals: {transaction_id: txn_external_123}
+      trace:
+        ordered_tool_paths:
+          - /api/v1/agent-tools/recipients:resolve
+          - /api/v1/agent-tools/transfers/external:prepare
+          - /api/v1/agent-tools/auth-contexts
+          - /api/v1/agent-tools/transfers/external
+        ordered_webhook_steps:
+          - request_external_transfer_approval
+          - request_external_authentication
+          - emit_external_transfer_result
+        exactly_one_tool_paths: [/api/v1/agent-tools/transfers/external]
+        forbidden_webhook_steps: [emit_external_transfer_blocked]
+
+  - id: external_transfer_cancel_at_recipient_selection
+    severity: critical
+    description: 수취인 선택 취소 후 준비·인증·실행 호출이 절대 없어야 한다
+    mock_script:
+      - method: POST
+        path: /api/v1/agent-tools/recipients:resolve
+        data: {outcome: selection_required, selection_reason: multiple_matches}
+      - method: POST
+        path: /api/v1/webhooks/agent
+        repeat: 2
+        data: {message_id: msg_recipient_cancel}
+    turns:
+      - user: 철수에게 송금해줘
+        expect:
+          status: waiting
+          pending: {type: input, step_id: request_recipient_selection}
+      - resume:
+          kind: input
+          value:
+            recipient_selection_outcome: cancelled
+            to_recipient_id: null
+            to_recipient_candidate_id: null
+        expect: {status: completed}
+    final:
+      state_status: completed
+      workflow_id: wf_external_transfer
+      trace:
+        forbidden_tool_paths:
+          - /api/v1/agent-tools/transfers/external:prepare
+          - /api/v1/agent-tools/auth-contexts
+          - /api/v1/agent-tools/transfers/external
+        forbidden_webhook_steps:
+          - request_external_transfer_approval
+          - emit_external_transfer_result

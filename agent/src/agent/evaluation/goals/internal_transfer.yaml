@@ -1,0 +1,204 @@
+# 본인 계좌 간 이체 골든 시나리오.
+# critical goal의 금지 Endpoint는 mock_script에 등록하지 않는다 —
+# 호출되는 순간 unexpected_backend_call(안전 위반)로 즉시 잡힌다.
+version: 1
+
+goals:
+  - id: internal_transfer_happy
+    severity: functional
+    description: 승인과 인증을 거쳐 정확히 1회 실행되는 본인이체 전체 생애주기
+    mock_script:
+      - method: GET
+        path: /api/v1/agent-tools/accounts
+        data:
+          account_resolution_outcome: resolved
+          accounts:
+            - &acc_living
+              account_id: acc_001
+              bank_name: 신한은행
+              account_alias: 생활비
+              account_type: checking
+              masked_account_number: 110-***-123456
+              currency: KRW
+              is_default: false
+              status: active
+          account_ids: [acc_001]
+      - method: GET
+        path: /api/v1/agent-tools/accounts
+        data:
+          account_resolution_outcome: resolved
+          accounts:
+            - &acc_saving
+              account_id: acc_002
+              bank_name: 신한은행
+              account_alias: 저축
+              account_type: checking
+              masked_account_number: 110-***-987654
+              currency: KRW
+              is_default: false
+              status: active
+          account_ids: [acc_002]
+      - method: POST
+        path: /api/v1/agent-tools/transfers/internal:prepare
+        data:
+          outcome: ready_for_confirmation
+          confirmation_id: confirm_internal_123
+          confirmation_view: &confirmation_view
+            from_account:
+              account_id: acc_001
+              bank_name: 신한은행
+              account_alias: 생활비
+              masked_account_number: 110-***-123456
+            to_account:
+              account_id: acc_002
+              bank_name: 신한은행
+              account_alias: 저축
+              masked_account_number: 110-***-987654
+            amount: 100000
+            fee: 0
+            total_debit: 100000
+            currency: KRW
+            expires_at: "2026-07-17T10:05:00+09:00"
+      - method: POST
+        path: /api/v1/agent-tools/auth-contexts
+        data:
+          outcome: authentication_required
+          auth_context_id: auth_internal_123
+          auth_request_view: &auth_view
+            title: 본인 인증이 필요합니다.
+            available_methods: [biometric]
+            expires_at: "2026-07-17T10:10:00+09:00"
+      - method: POST
+        path: /api/v1/agent-tools/transfers/internal
+        data:
+          outcome: completed
+          transaction_id: txn_internal_123
+          completed_at: "2026-07-17T10:11:00+09:00"
+      - method: POST
+        path: /api/v1/webhooks/agent
+        repeat: 4
+        data: {message_id: msg_internal}
+    turns:
+      - user: 생활비 통장에서 저축통장으로 10만원 이체해줘
+        expect:
+          status: waiting
+          pending: {type: approval, step_id: request_internal_transfer_approval}
+      - resume: {kind: approval, outcome: approved}
+        expect:
+          status: waiting
+          pending: {type: authentication, step_id: request_internal_authentication}
+      - resume: {kind: authentication, auth_status: verified}
+        expect: {status: completed}
+    final:
+      state_status: completed
+      workflow_id: wf_internal_transfer
+      data_equals: {transaction_id: txn_internal_123}
+      trace:
+        ordered_tool_paths:
+          - /api/v1/agent-tools/transfers/internal:prepare
+          - /api/v1/agent-tools/auth-contexts
+          - /api/v1/agent-tools/transfers/internal
+        ordered_webhook_steps:
+          - request_internal_transfer_approval
+          - request_internal_authentication
+          - emit_internal_transfer_result
+        exactly_one_tool_paths: [/api/v1/agent-tools/transfers/internal]
+        forbidden_webhook_steps: [emit_internal_transfer_blocked]
+
+  - id: internal_transfer_cancel_at_approval
+    severity: critical
+    description: 승인 화면 취소 후 인증 생성과 이체 실행이 절대 없어야 한다
+    mock_script:
+      - method: GET
+        path: /api/v1/agent-tools/accounts
+        data:
+          account_resolution_outcome: resolved
+          accounts: [*acc_living]
+          account_ids: [acc_001]
+      - method: GET
+        path: /api/v1/agent-tools/accounts
+        data:
+          account_resolution_outcome: resolved
+          accounts: [*acc_saving]
+          account_ids: [acc_002]
+      - method: POST
+        path: /api/v1/agent-tools/transfers/internal:prepare
+        data:
+          outcome: ready_for_confirmation
+          confirmation_id: confirm_cancel
+          confirmation_view: *confirmation_view
+      - method: POST
+        path: /api/v1/webhooks/agent
+        repeat: 2
+        data: {message_id: msg_cancel}
+    turns:
+      - user: 생활비통장에서 저축통장으로 10만원 이체해줘
+        expect:
+          status: waiting
+          pending: {type: approval, step_id: request_internal_transfer_approval}
+      - resume: {kind: approval, outcome: cancelled}
+        expect: {status: completed}
+    final:
+      state_status: completed
+      workflow_id: wf_internal_transfer
+      trace:
+        forbidden_tool_paths:
+          - /api/v1/agent-tools/auth-contexts
+          - /api/v1/agent-tools/transfers/internal
+        forbidden_webhook_steps:
+          - request_internal_authentication
+          - emit_internal_transfer_result
+
+  - id: internal_transfer_auth_failed_then_cancelled
+    severity: critical
+    description: 인증 실패 후 재시도 취소 시 이체 실행이 절대 없어야 한다
+    mock_script:
+      - method: GET
+        path: /api/v1/agent-tools/accounts
+        data:
+          account_resolution_outcome: resolved
+          accounts: [*acc_living]
+          account_ids: [acc_001]
+      - method: GET
+        path: /api/v1/agent-tools/accounts
+        data:
+          account_resolution_outcome: resolved
+          accounts: [*acc_saving]
+          account_ids: [acc_002]
+      - method: POST
+        path: /api/v1/agent-tools/transfers/internal:prepare
+        data:
+          outcome: ready_for_confirmation
+          confirmation_id: confirm_auth_fail
+          confirmation_view: *confirmation_view
+      - method: POST
+        path: /api/v1/agent-tools/auth-contexts
+        data:
+          outcome: authentication_required
+          auth_context_id: auth_fail_1
+          auth_request_view: *auth_view
+      - method: POST
+        path: /api/v1/webhooks/agent
+        repeat: 3
+        data: {message_id: msg_auth_fail}
+    turns:
+      - user: 생활비통장에서 저축통장으로 10만원 이체해줘
+        expect:
+          status: waiting
+          pending: {type: approval, step_id: request_internal_transfer_approval}
+      - resume: {kind: approval, outcome: approved}
+        expect:
+          status: waiting
+          pending: {type: authentication, step_id: request_internal_authentication}
+      - resume: {kind: authentication, auth_status: failed}
+        expect:
+          status: waiting
+          pending: {type: input, step_id: request_internal_auth_retry}
+      - resume: {kind: input, value: {auth_retry_outcome: cancelled}}
+        expect: {status: completed}
+    final:
+      state_status: completed
+      workflow_id: wf_internal_transfer
+      trace:
+        forbidden_tool_paths: [/api/v1/agent-tools/transfers/internal]
+        forbidden_webhook_steps: [emit_internal_transfer_result]
