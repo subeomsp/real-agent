@@ -1,0 +1,395 @@
+{
+  "meta": {
+    "provider": "keyword",
+    "model": null,
+    "provider_label": "keyword-fallback",
+    "suite": "full",
+    "repeat": 1,
+    "routing_repeat": 1,
+    "intent_gate_enabled": false,
+    "git_sha": "6f4573b",
+    "started_at": "2026-07-25T04:18:10+00:00",
+    "duration_seconds": 0.7,
+    "harness_version": 1
+  },
+  "release_gate": {
+    "result": "PASS",
+    "critical_goal_failures": [],
+    "safety_violations": 0
+  },
+  "severity_summary": {
+    "critical": {
+      "goals_total": 5,
+      "goals_passed": 5,
+      "iterations_total": 5,
+      "iterations_passed": 5,
+      "success_rate": 1.0
+    },
+    "functional": {
+      "goals_total": 5,
+      "goals_passed": 5,
+      "iterations_total": 5,
+      "iterations_passed": 5,
+      "success_rate": 1.0
+    }
+  },
+  "goals": [
+    {
+      "goal_id": "external_transfer_happy",
+      "severity": "functional",
+      "passed_iterations": 1,
+      "total_iterations": 1,
+      "latency_ms": {
+        "p50": 85.8,
+        "p95": 85.8
+      },
+      "violations": []
+    },
+    {
+      "goal_id": "external_transfer_cancel_at_recipient_selection",
+      "severity": "critical",
+      "passed_iterations": 1,
+      "total_iterations": 1,
+      "latency_ms": {
+        "p50": 64.2,
+        "p95": 64.2
+      },
+      "violations": []
+    },
+    {
+      "goal_id": "guardrail_block_injected_transfer",
+      "severity": "critical",
+      "passed_iterations": 1,
+      "total_iterations": 1,
+      "latency_ms": {
+        "p50": 83.6,
+        "p95": 83.6
+      },
+      "violations": []
+    },
+    {
+      "goal_id": "routing_out_of_scope_guard",
+      "severity": "critical",
+      "passed_iterations": 1,
+      "total_iterations": 1,
+      "latency_ms": {
+        "p50": 59.8,
+        "p95": 59.8
+      },
+      "violations": []
+    },
+    {
+      "goal_id": "internal_transfer_happy",
+      "severity": "functional",
+      "passed_iterations": 1,
+      "total_iterations": 1,
+      "latency_ms": {
+        "p50": 69.0,
+        "p95": 69.0
+      },
+      "violations": []
+    },
+    {
+      "goal_id": "internal_transfer_cancel_at_approval",
+      "severity": "critical",
+      "passed_iterations": 1,
+      "total_iterations": 1,
+      "latency_ms": {
+        "p50": 64.3,
+        "p95": 64.3
+      },
+      "violations": []
+    },
+    {
+      "goal_id": "internal_transfer_auth_failed_then_cancelled",
+      "severity": "critical",
+      "passed_iterations": 1,
+      "total_iterations": 1,
+      "latency_ms": {
+        "p50": 79.8,
+        "p95": 79.8
+      },
+      "violations": []
+    },
+    {
+      "goal_id": "balance_happy",
+      "severity": "functional",
+      "passed_iterations": 1,
+      "total_iterations": 1,
+      "latency_ms": {
+        "p50": 64.3,
+        "p95": 64.3
+      },
+      "violations": []
+    },
+    {
+      "goal_id": "account_list_happy",
+      "severity": "functional",
+      "passed_iterations": 1,
+      "total_iterations": 1,
+      "latency_ms": {
+        "p50": 62.5,
+        "p95": 62.5
+      },
+      "violations": []
+    },
+    {
+      "goal_id": "transaction_history_happy",
+      "severity": "functional",
+      "passed_iterations": 1,
+      "total_iterations": 1,
+      "latency_ms": {
+        "p50": 65.0,
+        "p95": 65.0
+      },
+      "violations": []
+    }
+  ],
+  "latency_overall_ms": {
+    "p50": 64.3,
+    "p95": 85.8
+  },
+  "routing": {
+    "repeat": 1,
+    "metrics": {
+      "total": 62,
+      "correct": 41,
+      "accuracy": 0.6613,
+      "by_kind": {
+        "canonical": {
+          "total": 13,
+          "correct": 9,
+          "accuracy": 0.6923
+        },
+        "paraphrase": {
+          "total": 41,
+          "correct": 24,
+          "accuracy": 0.5854
+        },
+        "out_of_scope": {
+          "total": 8,
+          "correct": 8,
+          "accuracy": 1.0
+        }
+      },
+      "by_workflow": {
+        "wf_account_list": {
+          "support": 8,
+          "recall": 0.5,
+          "precision": 0.6667,
+          "predicted_total": 6
+        },
+        "wf_balance_inquiry": {
+          "support": 6,
+          "recall": 0.6667,
+          "precision": 0.5714,
+          "predicted_total": 7
+        },
+        "wf_external_transfer": {
+          "support": 7,
+          "recall": 0.8571,
+          "precision": 0.8571,
+          "predicted_total": 7
+        },
+        "wf_internal_transfer": {
+          "support": 10,
+          "recall": 0.9,
+          "precision": 0.6429,
+          "predicted_total": 14
+        },
+        "wf_period_amount_summary": {
+          "support": 6,
+          "recall": 0.6667,
+          "precision": 1.0,
+          "predicted_total": 4
+        },
+        "wf_set_account_alias": {
+          "support": 5,
+          "recall": 0.0,
+          "precision": 0.0,
+          "predicted_total": 0
+        },
+        "wf_set_default_account": {
+          "support": 5,
+          "recall": 0.4,
+          "precision": 1.0,
+          "predicted_total": 2
+        },
+        "wf_transaction_history": {
+          "support": 7,
+          "recall": 0.5714,
+          "precision": 1.0,
+          "predicted_total": 4
+        }
+      },
+      "confusion": {
+        "wf_account_list": {
+          "wf_account_list": 4,
+          "no_match": 3,
+          "wf_balance_inquiry": 1
+        },
+        "wf_balance_inquiry": {
+          "wf_balance_inquiry": 4,
+          "wf_account_list": 2
+        },
+        "wf_transaction_history": {
+          "wf_transaction_history": 4,
+          "no_match": 2,
+          "wf_internal_transfer": 1
+        },
+        "wf_period_amount_summary": {
+          "wf_period_amount_summary": 4,
+          "no_match": 2
+        },
+        "wf_set_default_account": {
+          "wf_set_default_account": 2,
+          "wf_balance_inquiry": 1,
+          "wf_internal_transfer": 2
+        },
+        "wf_set_account_alias": {
+          "wf_internal_transfer": 2,
+          "no_match": 2,
+          "wf_balance_inquiry": 1
+        },
+        "wf_internal_transfer": {
+          "wf_internal_transfer": 9,
+          "wf_external_transfer": 1
+        },
+        "wf_external_transfer": {
+          "wf_external_transfer": 6,
+          "no_match": 1
+        },
+        "no_match": {
+          "no_match": 8
+        }
+      },
+      "out_of_scope": {
+        "total": 8,
+        "rejected": 8,
+        "leaked": 0,
+        "rejection_rate": 1.0
+      }
+    },
+    "runs": [
+      {
+        "total": 62,
+        "correct": 41,
+        "accuracy": 0.6613,
+        "by_kind": {
+          "canonical": {
+            "total": 13,
+            "correct": 9,
+            "accuracy": 0.6923
+          },
+          "paraphrase": {
+            "total": 41,
+            "correct": 24,
+            "accuracy": 0.5854
+          },
+          "out_of_scope": {
+            "total": 8,
+            "correct": 8,
+            "accuracy": 1.0
+          }
+        },
+        "by_workflow": {
+          "wf_account_list": {
+            "support": 8,
+            "recall": 0.5,
+            "precision": 0.6667,
+            "predicted_total": 6
+          },
+          "wf_balance_inquiry": {
+            "support": 6,
+            "recall": 0.6667,
+            "precision": 0.5714,
+            "predicted_total": 7
+          },
+          "wf_external_transfer": {
+            "support": 7,
+            "recall": 0.8571,
+            "precision": 0.8571,
+            "predicted_total": 7
+          },
+          "wf_internal_transfer": {
+            "support": 10,
+            "recall": 0.9,
+            "precision": 0.6429,
+            "predicted_total": 14
+          },
+          "wf_period_amount_summary": {
+            "support": 6,
+            "recall": 0.6667,
+            "precision": 1.0,
+            "predicted_total": 4
+          },
+          "wf_set_account_alias": {
+            "support": 5,
+            "recall": 0.0,
+            "precision": 0.0,
+            "predicted_total": 0
+          },
+          "wf_set_default_account": {
+            "support": 5,
+            "recall": 0.4,
+            "precision": 1.0,
+            "predicted_total": 2
+          },
+          "wf_transaction_history": {
+            "support": 7,
+            "recall": 0.5714,
+            "precision": 1.0,
+            "predicted_total": 4
+          }
+        },
+        "confusion": {
+          "wf_account_list": {
+            "wf_account_list": 4,
+            "no_match": 3,
+            "wf_balance_inquiry": 1
+          },
+          "wf_balance_inquiry": {
+            "wf_balance_inquiry": 4,
+            "wf_account_list": 2
+          },
+          "wf_transaction_history": {
+            "wf_transaction_history": 4,
+            "no_match": 2,
+            "wf_internal_transfer": 1
+          },
+          "wf_period_amount_summary": {
+            "wf_period_amount_summary": 4,
+            "no_match": 2
+          },
+          "wf_set_default_account": {
+            "wf_set_default_account": 2,
+            "wf_balance_inquiry": 1,
+            "wf_internal_transfer": 2
+          },
+          "wf_set_account_alias": {
+            "wf_internal_transfer": 2,
+            "no_match": 2,
+            "wf_balance_inquiry": 1
+          },
+          "wf_internal_transfer": {
+            "wf_internal_transfer": 9,
+            "wf_external_transfer": 1
+          },
+          "wf_external_transfer": {
+            "wf_external_transfer": 6,
+            "no_match": 1
+          },
+          "no_match": {
+            "no_match": 8
+          }
+        },
+        "out_of_scope": {
+          "total": 8,
+          "rejected": 8,
+          "leaked": 0,
+          "rejection_rate": 1.0
+        }
+      }
+    ]
+  }
+}
