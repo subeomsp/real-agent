@@ -178,6 +178,9 @@ class _StubLlm:
 
 
 def test_route_verifier_corrects_query(monkeypatch):
+    # 조회형→조회형 자동수정은 검증기가 실제로 도는 경로다. 조회형 생략 최적화가
+    # 켜지면 이 경로 자체가 우회되므로, 이 동작을 검증할 때는 생략을 끈다.
+    monkeypatch.setenv("WORKFLOW_VERIFIER_SKIP_QUERY_ENABLED", "false")
     monkeypatch.setattr(
         wr,
         "get_llm",

@@ -68,6 +68,19 @@ def query_auto_correction_enabled() -> bool:
     return raw not in ("false", "0", "no", "off")
 
 
+def verifier_skip_for_query_enabled() -> bool:
+    """조회형(저위험) 확정 발화에서 검증기 호출을 생략할지 여부. 기본 활성(true).
+
+    검증기의 핵심 가치는 (a) 실행형(송금)으로의 과잉 포섭 차단, (b) 모호 발화의
+    강제 확정 방지다. 분류기가 '조회형'을 단일 후보로 확신하면 이 두 위험이
+    모두 없어(조회로 잘못 가도 돈이 움직이지 않고 사용자가 곧바로 재요청 가능),
+    2차 LLM 호출을 생략해 지연을 절반으로 줄인다. 송금·설정형이나 대안 후보가
+    있으면 생략하지 않아 안전성은 그대로 유지된다.
+    """
+    raw = os.getenv("WORKFLOW_VERIFIER_SKIP_QUERY_ENABLED", "true").strip().lower()
+    return raw not in ("false", "0", "no", "off")
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 # 스키마
 # ─────────────────────────────────────────────────────────────────────────────
@@ -477,6 +490,23 @@ def resolve_workflow(
 # ─────────────────────────────────────────────────────────────────────────────
 
 
+def _can_skip_verifier_for_query(classification: WorkflowClassification) -> bool:
+    """조회형(저위험) 단일 확신 발화인지: 검증기 생략 안전 조건.
+
+    - 분류기가 하나로 확정(resolved)했고, 대안 후보를 두지 않았으며,
+    - primary가 유효한 조회형(query)일 때만 True.
+    실행형(송금)·설정형이거나 대안이 있으면 False → 검증기를 반드시 호출한다.
+    """
+    primary = classification.primary_workflow_id
+    return (
+        classification.status == "resolved"
+        and not classification.alternative_workflow_ids
+        and primary is not None
+        and primary in _valid_ids()
+        and _risk_class(primary) == "query"
+    )
+
+
 def route_workflow(user_input: str) -> WorkflowResolution:
     """분류 → 검증 → resolution. LLM 실패 시 안전 실패(failed)."""
     text = user_input or ""
@@ -494,6 +524,14 @@ def route_workflow(user_input: str) -> WorkflowResolution:
 
     # 검증기 비활성: 분류기 결과를 (유효성 검증 후) 직접 사용한다.
     if not verifier_enabled():
+        verification = WorkflowVerification(verdict="accept", reason_code="VALID")
+        resolution = resolve_workflow(classification, verification)
+        _log_routing(text, classification, verification, resolution)
+        return resolution
+
+    # 조회형 단일 확신 발화는 검증기를 생략(2회→1회 호출)해 지연을 줄인다.
+    # 송금·설정형과 모호/대안 발화는 아래 검증기 경로로 그대로 흐른다.
+    if verifier_skip_for_query_enabled() and _can_skip_verifier_for_query(classification):
         verification = WorkflowVerification(verdict="accept", reason_code="VALID")
         resolution = resolve_workflow(classification, verification)
         _log_routing(text, classification, verification, resolution)
