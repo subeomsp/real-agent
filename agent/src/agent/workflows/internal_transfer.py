@@ -60,6 +60,14 @@ _RESET_STEP_BY_TARGET = {
     "amount": "reset_internal_transfer_amount",
 }
 
+# 정정 대상 코드값의 사용자 표시 라벨. option_select UI가 {value,label} 객체를
+# 요구하므로 코드값을 그대로 버튼 텍스트로 쓰지 않는다.
+_CHANGE_TARGET_LABELS = {
+    "from_account": "출금 계좌 변경",
+    "to_account": "입금 계좌 변경",
+    "amount": "금액 변경",
+}
+
 
 def extract_internal_transfer_slots_from_text(message: str) -> Mapping[str, Any]:
     """테스트와 장애 폴백용 결정적 본인이체 Slot 추출."""
@@ -654,7 +662,8 @@ def build_internal_transfer_graph(
             content="무엇을 수정할지 선택해 주세요.",
             payload={
                 "title": view.get("title") or "수정할 항목을 선택해 주세요.",
-                "options": targets,
+                "options": [{"value": t, "label": _CHANGE_TARGET_LABELS.get(t, t)} for t in targets],
+                "actions": ["select", "cancel"],
             },
         )
         resumed = _resume_data(state, dependencies.interaction_runtime, event)
@@ -791,11 +800,15 @@ def build_internal_transfer_graph(
             content="인증에 실패했습니다. 다시 시도하시겠어요?",
             payload={
                 "title": "인증을 다시 시도하시겠어요?",
-                "options": ["retry", "cancel"],
+                "options": [{"value": "retry", "label": "다시 시도"}],
+                "actions": ["select", "cancel"],
             },
         )
         resumed = _resume_data(state, dependencies.interaction_runtime, event)
-        outcome = resumed.get("auth_retry_outcome")
+        # option_select 공통 제출({option_selection_outcome, option})을 재인증 결정으로
+        # 번역한다. 선택=다시 시도(option=retry), 취소=중단.
+        selection = resumed.get("option_selection_outcome")
+        outcome = "cancelled" if selection == "cancelled" else ("retry" if resumed.get("option") == "retry" else None)
         if outcome == "retry":
             return {
                 "current_step_id": "request_internal_auth_retry",

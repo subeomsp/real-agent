@@ -178,8 +178,8 @@ async def test_period_summary_requests_type_and_uses_verified_resume() -> None:
             execution_context_id="exec_123",
             input_request_id="input_summary_type_123",
             value={
-                "summary_type_selection_outcome": "selected",
-                "summary_type": "income",
+                "option_selection_outcome": "selected",
+                "option": "income",
             },
         )
 
@@ -362,8 +362,8 @@ async def test_period_summary_cancel_stops_without_financial_query() -> None:
             execution_context_id="exec_123",
             input_request_id="input_summary_cancel_123",
             value={
-                "summary_type_selection_outcome": "cancelled",
-                "summary_type": None,
+                "option_selection_outcome": "cancelled",
+                "option": None,
             },
         )
 
