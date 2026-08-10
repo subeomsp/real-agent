@@ -192,7 +192,7 @@ Workflow와 Tool 정의는 관리시트·Manifest에서 관리하고, Runtime Re
 결정론 코드는 결과 결합·자동 교정 범위·HITL 전환만 담당
 ```
 
-내부 20개 라우팅 평가셋에서 구형 구조는 모델별 overall 80~90%, 모호 발화 안전성 50~75%였고, 리팩터링 후 두 모델에서 해당 평가 지표가 100%로 개선됐습니다. 정확도를 얻는 대신 2회 LLM 호출로 지연이 증가해, 이후 모델 설정과 조건부 검증 생략을 별도 최적화 대상으로 다뤘습니다.
+내부 20개 라우팅 평가셋에서 구형 구조는 모델별 overall 80 ~ 90%, 모호 발화 안전성 50 ~ 75%였고, 리팩터링 후 두 모델에서 해당 평가 지표가 100%로 개선됐습니다. 정확도를 얻는 대신 2회 LLM 호출로 지연이 증가해, 이후 모델 설정과 조건부 검증 생략을 별도 최적화 대상으로 다뤘습니다.
 
 ---
 
@@ -214,7 +214,6 @@ Workflow와 Tool 정의는 관리시트·Manifest에서 관리하고, Runtime Re
 - 자연어 Workflow 매칭, LLM Slot 추출, 규칙 기반 fallback과 다중 Provider 연동
 - 계좌 선택·업무 선택·송금 승인·추가 인증의 HITL interrupt/resume 프로토콜
 - Agent와 Backend의 책임 경계, Tool API, UI Payload, Webhook 계약 설계
-- 가드레일과 Intent Gate, 실패·차단·취소·완료 Terminal 의미 분리
 - Classifier·Verifier·Resolution 구조로 라우팅 리팩터링 및 모호성 HITL 처리
 - Goal 기반 평가 하니스, 안전 게이트, 라우팅 데이터셋, Vertex/Ollama 비교
 - Agent 테스트베드·계약 테스트·데모 시나리오·팀 인계 문서
