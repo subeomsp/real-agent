@@ -214,7 +214,6 @@ Improvement
 - 자연어 Workflow 매칭, LLM Slot 추출, 규칙 기반 fallback과 다중 Provider 연동
 - 계좌 선택·업무 선택·송금 승인·추가 인증의 HITL interrupt/resume 프로토콜
 - Agent와 Backend의 책임 경계, Tool API, UI Payload, Webhook 계약 설계
-- 가드레일과 Intent Gate, 실패·차단·취소·완료 Terminal 의미 분리
 - Classifier·Verifier·Resolution 구조로 라우팅 리팩터링 및 모호성 HITL 처리
 - Goal 기반 평가 하니스, 안전 게이트, 라우팅 데이터셋, Vertex/Ollama 비교
 - Agent 테스트베드·계약 테스트·데모 시나리오·팀 인계 문서
