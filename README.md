@@ -175,19 +175,19 @@ Workflow와 Tool 정의는 관리시트·Manifest에서 관리하고, Runtime Re
 ### Failure Case — 규칙도 오분류기가 될 수 있었다
 
 ```text
-Input
+[Input]
 "이제부터 신한 부계좌에서 나가게 해줘"
 
-Expected
+[Expected]
 기본 출금 계좌 설정 Workflow
 
-Legacy Actual
+[Legacy Actual]
 "부계좌" 표현을 선가드가 과잉 포섭해 본인이체 Workflow로 확정
 
-Cause
+[Cause]
 문장 전체 의도보다 계좌 Entity와 일부 동사를 먼저 판단한 결정론 규칙
 
-Improvement
+[Improvement]
 의미 판단은 Classifier·Verifier에 맡기고,
 결정론 코드는 결과 결합·자동 교정 범위·HITL 전환만 담당
 ```
