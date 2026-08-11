@@ -2,7 +2,7 @@
 
 > 금융 메뉴와 절차를 사용자가 외우는 대신, 자연어 요청을 해석하고 필요한 확인·승인·인증을 연결하는 Fake Money 기반 금융 Agent PoC
 
-[원본 팀 저장소](https://github.com/siliincer/kdt-ai-2-hands-on-experience) · [Agent 개요](agent/README.md) · [Agent 통합 문서](agent/docs/README.md) · [평가 보고서](https://github.com/subeomsp/real-agent/blob/test/local-llm-evaluation/agent/docs/project-goal-evaluation-report.md)
+[원본 팀 저장소](https://github.com/siliincer/kdt-ai-2-hands-on-experience) · [Agent 개요](agent/README.md) · [Agent 통합 문서](agent/docs/README.md) · [평가 보고서](https://github.com/subeomsp/real-agent/blob/test/local-llm-evaluation/agent/docs/project-goal-evaluation-report.md) · [최종 발표자료](docs/Real-Agent-최종발표.pdf)
 
 > [!IMPORTANT]
 > 이 프로젝트는 팀으로 수행했습니다. 이 저장소는 팀 프로젝트 결과물을 개인 포트폴리오와 후속 작업을 위해 복제한 저장소이며, 원본 코드와 협업·PR 이력의 기준은 [siliincer/kdt-ai-2-hands-on-experience](https://github.com/siliincer/kdt-ai-2-hands-on-experience)입니다. 아래의 서비스 전체 구조는 팀 성과이고, 제가 직접 담당한 범위는 [05. Scope & Learnings](#05-scope--learnings)에 별도로 구분했습니다.
@@ -246,6 +246,8 @@ Workflow와 Tool 정의는 관리시트·Manifest에서 관리하고, Runtime Re
 ---
 
 ## Demo
+
+발표 흐름과 화면·아키텍처·Workflow 설명은 [Real-Agent 최종 발표자료](docs/Real-Agent-최종발표.pdf)에서 확인할 수 있습니다. 이 발표자료는 팀 프로젝트 결과를 바탕으로 제가 직접 제작한 장표입니다.
 
 가장 짧은 데모는 타인송금 3턴입니다.
 
